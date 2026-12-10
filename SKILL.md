@@ -1,42 +1,40 @@
 ---
 name: mc-pixel-art-skills
-description: 面向 Minecraft 模组道具、食物、方块与特殊美学风格贴图的像素绘画工作流与辅助工具。提炼自风格化像素美术规范，涵盖受控 4 阶色板、低频大像素簇塑造、AI 概念底稿与脚本量化、纯像素网格直绘，以及 2x/4x 暗底目视验图与 Alpha 清理。
+description: 为 Minecraft Java 1.20.1+ 制作或检查 Modern Vanilla+ 2D 像素贴图（道具、食物、无缝平铺方块与状态变体）。用于像素直绘、AI 底稿量化、系列换色以及三底色和平铺验图，也支持在原版像素秩序上叠加特殊美学风格。
 ---
 
-# Minecraft 风格化像素贴图绘画（MC Pixel Art Skills）
+# Minecraft 现代精修原版 2D 像素美术
 
-用一套**克制色板 + 语义分区 + 低频大像素簇 + 2×/4× 暗底目视验图**的工程化方法，制作既能融入 Minecraft 方块世界、又能稳定表达特殊美学风格（如暗黑哥特、炼金、赛博荧光、克苏鲁、和风等）的 `16×16` / `32×32` 像素贴图。
+## 动工前确认五项
 
-## 1. 动工前确认四件事
+1. **贴图类型与分辨率**　选定物品（Item，道具或食物）或方块（Block，无缝平铺表面）。默认 `16×16`，细节确需更高密度时选 `32×32`。
+2. **美学定位**　以现代精修原版主义（Modern Vanilla+）为基准。需要哥特、霓虹、和风或腐化主题时，先定材质、2～3 个主色与 1 个点缀色。
+3. **透明边缘与状态变体**　透明背景与镂空默认使用 `cutout` 硬边（Alpha 仅取 0 或 255）。若需制作机器或功能贴图，提前列出运行、`_off`、`_overload` 或热力阶段变体。
+4. **1× 可读性与轮廓**　找出原尺寸下一眼可辨的剪影和标志点。方块改看拼接后的砖缝或纹理走向。状态变体先锁定母版轮廓。
+5. **技术路线**　复杂造型按路线 A「AI 底稿 + 脚本量化」落格。明确的 16 像素剪影或平铺结构按路线 B「纯像素网格直绘」逐格上色。
 
-1. **目标对象与分辨率**：明确贴图用途（食物、道具、武器、方块、UI 图标）及目标像素尺寸（默认 `16×16`，精细道具或特殊风味可选 `32×32`）。
-2. **特殊美学风格与色板**：确定风格关键词或参考图，先定下 **2~3 个和谐主色 + 1 个特征点缀色**。
-3. **可读性与轮廓**：即使缩小到物品栏 `1×` 尺度，核心剪影（器皿、主体、标志点缀）也必须一眼可辨。
-4. **技术路线二选一**：
-   - **路线 A（AI 底稿 + 脚本量化，适合复杂构图/特殊风格）**：先用结构化提示词生成干净概念底稿，再用 `scripts/pixel_art_helper.py quantize` 邻近缩放、色板量化并清理半透明毛边。
-   - **路线 B（纯像素网格直绘，适合极度干净的 `16×16` 原版风）**：直接在网格上按语义分区填色、铺 3~5 档明暗并加 1px 高光，零杂色。
+## 像素美术铁律
 
-## 2. 必须遵守的像素美术铁律
+- **选择性外轮廓（Sel-Out）与色相偏移（Hue Shifting）**　左上受光边提亮并贴近主色，右下背光边压暗并向冷色偏转。内部交界用相邻色块的明度与色相塑形。禁止纯黑 `#000000` 噪点边、沿轮廓同心排色的枕头阴影（Pillow Shading）和大面积混白洗淡。
+- **平面同色，曲面分阶**　先铺低频大像素簇，平直面保持整洁。只在弧面转折安排离散色阶。清除无意义的 1 px 孤点，保留能说明材质的高光或铆钉。
+- **统一像素粒度与硬边镂空**　同一张贴图与同系列资产保持统一像素网格粒度（避免混素感）。瓶壁、杯口与玻璃食饮优先用 `cutout` 硬边空窗和清晰的高光点表达通透感，常规底色图的 Alpha 只取 0 或 255。
+- **交付前验图**　每张贴图都运行 `inspect` 与 `preview`。在暗底、MC 物品栏灰底、亮底上读 1× 剪影，再用 2×/4× 查边缘。平铺方块必须加 `--tile`，目视跨边纹路与重复周期。
 
-- **4 阶受控采色法**：`深暗有色描边 → 饱和主色 → 亮边 → 仅 1px 核心高光`。严禁使用纯黑噪点细边，也严禁大面积混白洗淡（易产生塑料感）。
-- **低频大像素簇**：用成块的像素簇和有限边线塑造体积感；严禁全图高频噪点、整块平滑渐变或无层次平涂。
-- **先分区后细化**：先确定主体、夹层、器皿、装饰的色块边界，再逐块绘制明暗与局部磨损/光泽。
-- **透明通道洁净**：外轮廓背景必须为纯透明（Alpha = 0），禁止残留半透明灰边或“假透明黑底”。
-- **强制 2×/4× 暗底验图**：每次生成或修改贴图后，必须运行 `scripts/pixel_art_helper.py preview` 输出放大预览图，人工/视觉确认轮廓连贯、无杂点毛边后再交付。
+## 标准制作工作流
 
-## 3. 标准制作工作流
+1. 从[色板与明暗规范](references/palette-and-shading.md)选择色数预算与材质阶梯。先安排主体、承托和点缀的位置，固定光源与轮廓。
+2. 路线 A 套用[物品、方块与状态提示词](references/prompt-skeleton.md)，从正方形底稿采样。路线 B 在目标网格直接绘制 PNG。系列资产先完成一张结构母版，再按亮度阶序换色；机器或功能状态图先锁定外壳与轮廓，再局部修改指示灯、负载刻度或炉芯。
 
-1. **锁定色板与风格边界**：参考 [色板与明暗规范](references/palette-and-shading.md)，确认主描边色、主体明暗阶梯与点缀色。
-2. **产出初稿**：
-   - 走 **路线 A** 时，参考 [提示词骨架](references/prompt-skeleton.md) 调用图像生成工具输出单物体、纯色/干净背景底稿，然后执行：
-     ```bash
-     python scripts/pixel_art_helper.py quantize input.png output_16x16.png --size 16 --colors 16
-     ```
-   - 走 **路线 B** 时，直接以脚本或像素编辑器输出点对点 PNG。
-3. **质检与放大验图**：
    ```bash
-   python scripts/pixel_art_helper.py inspect output_16x16.png
-   python scripts/pixel_art_helper.py preview output_16x16.png preview.png
+   python scripts/pixel_art_helper.py quantize bottle_draft.png bottle.png --size 16 --colors 12 --bg-color "#FF00FF"
+   python scripts/pixel_art_helper.py recolor panel_iron.png panel_copper.png --palette copper
    ```
-   打开 `preview.png` 检查 `1×` 物品栏可读性、`2×` 实战尺度与 `4×` 像素边缘，重点排查：是否有半透明毛边、亮边是否过曝、点缀色是否抢戏、轮廓是否贴边被裁。
-4. **微调迭代**：针对性修正局部像素簇与 Alpha 边缘，直至 `inspect` 与目视验图均通过。
+
+3. 在仓库根目录按贴图类型执行验收，发现杂点、轮廓或接缝问题后修正并重验，直至通过。
+
+   ```bash
+   python scripts/pixel_art_helper.py inspect bottle.png --mode item
+   python scripts/pixel_art_helper.py preview bottle.png bottle_preview.png
+   python scripts/pixel_art_helper.py inspect panel_iron.png --mode block
+   python scripts/pixel_art_helper.py preview panel_iron.png panel_preview.png --tile
+   ```
