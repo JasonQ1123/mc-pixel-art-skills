@@ -252,8 +252,6 @@ def inspect_outline(img: Image.Image) -> None:
     print(f"Sel-Out TL - BR: {delta:+.3f}")
     if mean < 0.25:
         print("[提示] 轮廓偏暗，检查暗底上的受光边能否辨认。")
-    if round(delta, 3) < 0:
-        print("[提示] 右下轮廓比左上亮，检查受光方向是否符合设计。")
 
 
 def inspect_seams(img: Image.Image) -> None:
@@ -271,9 +269,36 @@ def inspect_seams(img: Image.Image) -> None:
         print("对边色差较小，用 --tile 核对跨界纹理。")
 
 
-def inspect_image(input_path: Path, mode: str = "item") -> None:
+def inspect_horizontal_extents(img: Image.Image, axis_x: float) -> None:
+    alpha = img.getchannel("A")
+    axis_twice = round(2 * axis_x)
+    occupied_rows = 0
+    mismatches = []
+    for y in range(img.height):
+        bounds = alpha.crop((0, y, img.width, y + 1)).getbbox()
+        if bounds is None:
+            continue
+        occupied_rows += 1
+        left, right = bounds[0], bounds[2] - 1
+        if left + right != axis_twice:
+            mismatches.append(f"y={y} (x={left}..{right})")
+
+    if not occupied_rows:
+        print("左右外缘对称: N/A（无可见像素）")
+        return
+    print(f"左右外缘对称 x={axis_x:g}: {len(mismatches)}/{occupied_rows} 个可见行偏离中轴")
+    if mismatches:
+        print("需核对的行: " + ", ".join(mismatches))
+
+
+def inspect_image(input_path: Path, mode: str = "item", symmetry_x: float | None = None) -> None:
     img = read_rgba(input_path)
     w, h = img.size
+    if symmetry_x is not None:
+        if mode != "item":
+            raise ValueError("--symmetry-x 仅适用于 --mode item")
+        if not 0 <= symmetry_x <= w - 1 or 2 * symmetry_x != round(2 * symmetry_x):
+            raise ValueError(f"--symmetry-x 须为 0 至 {w - 1} 之间的整数或半整数列坐标")
     px = img.load()
     colors = set()
     transparent = semi = border = black = isolated = 0
@@ -313,6 +338,8 @@ def inspect_image(input_path: Path, mode: str = "item") -> None:
         inspect_seams(img)
     else:
         inspect_outline(img)
+        if symmetry_x is not None:
+            inspect_horizontal_extents(img, symmetry_x)
 
 
 def make_preview(input_path: Path, output_path: Path, tile: bool = False) -> None:
@@ -346,7 +373,7 @@ def make_preview(input_path: Path, output_path: Path, tile: bool = False) -> Non
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Minecraft 现代原版像素美术工具")
+    parser = argparse.ArgumentParser(description="Minecraft 像素贴图绘制与检查工具")
     sub = parser.add_subparsers(dest="cmd", required=True)
     palette_help = f"逗号分隔的 Hex 色值、参考 PNG 路径或预设（{', '.join(PRESETS)}）"
 
@@ -365,6 +392,7 @@ def main() -> int:
     p_i = sub.add_parser("inspect", help="检查色数、轮廓与平铺接缝")
     p_i.add_argument("input", type=Path)
     p_i.add_argument("--mode", choices=("item", "block"), default="item", help="默认 item")
+    p_i.add_argument("--symmetry-x", type=float, metavar="X", help="按指定中轴检查物品每行左右外缘，例如居中 16×16 罐身用 7.5")
 
     p_p = sub.add_parser("preview", help="生成三底色 1x/2x/4x 预览")
     p_p.add_argument("input", type=Path)
@@ -384,7 +412,7 @@ def main() -> int:
                 args.bg_color, args.bg_tolerance, args.palette, args.preserve_alpha, args.remove_isolated,
             )
         elif args.cmd == "inspect":
-            inspect_image(args.input, args.mode)
+            inspect_image(args.input, args.mode, args.symmetry_x)
         elif args.cmd == "preview":
             make_preview(args.input, args.output, args.tile)
         elif args.cmd == "recolor":

@@ -1,13 +1,13 @@
 # mc-pixel-art-skills
 
-面向 Minecraft Java 1.20.1+ 的 2D 像素美术 Agent Skill，用于制作 16×16 或 32×32 道具、食物、无缝方块与状态变体贴图。以现代精修原版主义（Modern Vanilla+）为主干，参考 XK 方纹的正交块面、铁砧工艺的机器状态和森罗酒馆的食饮材质。哥特、霓虹、和风与腐化主题沿用相同的像素粒度、色阶与选择性外轮廓（Sel-Out）。
+面向 Minecraft Java 1.20.1+ 的 2D 像素贴图绘画技巧集，用于绘制和检查 16×16 或 32×32 道具、食物、无缝方块与状态变体贴图。题材、造型与配色由项目决定，skill 说明如何在有限像素内画清轮廓、表现材质、衔接纹理和对齐变体。
 
 ## 目录结构
 
 | 文件 | 用途 |
 | --- | --- |
 | [SKILL.md](SKILL.md) | Agent 入口、动工前五项确认与交付流程 |
-| [references/palette-and-shading.md](references/palette-and-shading.md) | 色数预算、材质矩阵、母色板和四类风格扩展 |
+| [references/palette-and-shading.md](references/palette-and-shading.md) | 色数预算、轮廓明暗、材质画法与母色板换色 |
 | [references/prompt-skeleton.md](references/prompt-skeleton.md) | 物品、平铺方块、状态变体的 AI 底稿提示词 |
 | [scripts/pixel_art_helper.py](scripts/pixel_art_helper.py) | 量化、质检、预览与母色板替换 |
 | [LICENSE](LICENSE) | MIT 许可证 |
@@ -44,15 +44,17 @@ python scripts/pixel_art_helper.py quantize drink.png glass.png --palette "palet
 
 ```bash
 python scripts/pixel_art_helper.py inspect item.png
-python scripts/pixel_art_helper.py inspect item.png --mode item
+python scripts/pixel_art_helper.py inspect can.png --mode item --symmetry-x 7.5
 python scripts/pixel_art_helper.py inspect block.png --mode block
 ```
 
 通用字段给出分辨率、可见唯一 RGB、Alpha=0 与半透明数量、可见触边像素数、可见纯黑像素数。孤点占比的分母为全部实色像素（Alpha=255），分子为四邻没有同色实点的数量。
 
+正视的对称主体可加 `--symmetry-x X`。列坐标从 0 起，16×16 居中罐的轴为 7.5，32×32 为 15.5。工具按每行 Alpha > 0 的最左、最右像素核对中轴，列出偏移行与端点坐标。内部孔洞、上色和线条流畅度另行目视检查。带单侧配件时可对独立的罐身图层使用这项检查。
+
 | 模式 | 专项读数 |
 | --- | --- |
-| `item`（默认） | 外轮廓平均明度 V = max(R,G,B)/255。只计与画布外部四连通的边缘，忽略封闭孔洞内壁。朝上或朝左的边缘归入 TL，朝下或朝右的归入 BR，转角可同时计入两组。检查差值 TL − BR 与暗边提示。 |
+| `item`（默认） | 外轮廓平均明度 V = max(R,G,B)/255。只计与画布外部四连通的边缘，忽略封闭孔洞内壁。朝上或朝左的边缘归入 TL，朝下或朝右的归入 BR，转角可同时计入两组。差值 TL − BR 为正表示左上侧平均较亮，为负表示右下侧平均较亮，可与设计光向对照。 |
 | `block` | 左右、上下对边对应像素的平均 RGB 欧氏距离。对边完全相同得 0。砖缝等周期纹理可有合理色差，需结合平铺预览判断。 |
 
 ### preview · 三底色与平铺验图
