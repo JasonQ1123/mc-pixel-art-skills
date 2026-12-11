@@ -9,5 +9,7 @@
 | [怀表、放大镜与硬币](round-tools.md) | 正视圆与透视椭圆、镜框厚度、镜片接柄、堆叠遮挡 |
 | [天然材料与装备](natural-materials.md) | 橡果、作物、木料、石面、晶体、龙蛋与鳞甲 |
 | [金属、机器与流体](machines-and-fluids.md) | 铁锭、机壳、工作状态、连接面板与润滑油 |
+| [物品图集中的实物对照](../atlas-items.md) | 同色的龙蛋、宝石与叠鳞，剑与盔甲的轮廓，夹层与盛装食物，桶瓶分层，书册与仪表变体 |
+| [按名称查全图集](../atlas-study.md) | 查任一来源的形体、亮簇和落笔提示，比较同组容量、介质、支撑方式、装配层或分格 |
 
 文中形状和色阶可与目标版本的原图对照。Java 1.20.1 客户端内的纹理位于 `assets/minecraft/textures/`，案例使用的 `item/`、`block/` 路径均相对于这一目录。[Mojang 的 Java 1.20.1 客户端清单](https://piston-meta.mojang.com/v1/packages/da2429a8f122eb71e48cf7f70a996536fba55088/1.20.1.json)
