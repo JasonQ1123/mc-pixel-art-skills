@@ -8,7 +8,8 @@
 | --- | --- |
 | [SKILL.md](SKILL.md) | Agent 入口、动工前五项确认与交付流程 |
 | [references/palette-and-shading.md](references/palette-and-shading.md) | 色数预算、轮廓明暗、材质画法与母色板换色 |
-| [references/prompt-skeleton.md](references/prompt-skeleton.md) | 物品、平铺方块、状态变体的 AI 底稿提示词 |
+| [references/variants-and-surfaces.md](references/variants-and-surfaces.md) | 从两包原图学习口味、熟度、开关、切片与堆叠，检查平铺、连接块和流体帧 |
+| [references/prompt-skeleton.md](references/prompt-skeleton.md) | 物品、平铺方块与系列变体的 AI 底稿提示词 |
 | [scripts/pixel_art_helper.py](scripts/pixel_art_helper.py) | 量化、质检、预览与母色板替换 |
 | [LICENSE](LICENSE) | MIT 许可证 |
 
