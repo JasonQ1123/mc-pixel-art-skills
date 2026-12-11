@@ -332,8 +332,9 @@ def inspect_image(input_path: Path, mode: str = "item", symmetry_x: float | None
 
     if semi:
         print("[WARN] 存在半透明像素，检查材质是否使用 cutout。")
-    if len(colors) > 36:
-        print("[WARN] 色数超过 36，检查抗锯齿杂色与过密渐变。")
+    palette_target = 16 if mode == "block" else 8
+    if len(colors) > palette_target:
+        print(f"[提示] 可见色多于建议的 {palette_target} 色，可先合并原尺寸下难以区分的近似色。")
     if mode == "block":
         inspect_seams(img)
     else:

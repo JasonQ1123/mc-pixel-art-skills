@@ -4,6 +4,8 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.tmp
-scratch/
 /output/
-/outputs/
+
+# Generated comparison images and intermediate drawing scripts
+/skill-vs-noskill/**/*.png
+/skill-vs-noskill/**/*.py
